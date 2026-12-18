@@ -349,12 +349,17 @@ void CMediaPipelineWebOS::Close(const bool sync)
 
 bool CMediaPipelineWebOS::OpenAudioStream(CDVDStreamInfo& audioHint)
 {
+  // changeAudioCodec to AC-4 ends the application (seen on webOS 26), so a change to or from
+  // AC-4 loads the pipeline anew, as it is done before webOS 6
+  const bool ac4Change =
+      audioHint.codec != m_audioHint.codec &&
+      (audioHint.codec == AV_CODEC_ID_AC4 || m_audioHint.codec == AV_CODEC_ID_AC4);
   m_audioHint = audioHint;
   m_hasAudio = true;
 
   if (m_loaded)
   {
-    if (m_webOSVersion >= 6)
+    if (m_webOSVersion >= 6 && !ac4Change)
     {
       const CWorkerGate::Lock audioLock(m_audioGate);
       {
