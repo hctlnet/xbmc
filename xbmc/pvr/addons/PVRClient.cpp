@@ -2627,6 +2627,12 @@ private:
     tmp.codec_type = PVR_CODEC_TYPE_ID3;
     tmp.codec_id = AV_CODEC_ID_NONE;
     m_lookup.try_emplace("ID3", tmp);
+
+    // AC-4 is not returned by av_codec_iterate, FFmpeg has no decoder for it. A platform that
+    // decodes it itself can play it
+    tmp.codec_type = PVR_CODEC_TYPE_AUDIO;
+    tmp.codec_id = AV_CODEC_ID_AC4;
+    m_lookup.try_emplace("AC4", tmp);
   }
 
   std::map<std::string, PVR_CODEC, std::less<>> m_lookup;
